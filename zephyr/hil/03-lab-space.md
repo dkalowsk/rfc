@@ -11,8 +11,15 @@ for adding HIL support.
 ## Proposed Change (Summary)
 
 At a high level, enabling the HIL service is going to require standardizing
-upon the location of test boards, a means to administer them, and a means
-to enable/disable from the Zephyr CI.
+upon the location of test rigs (boards plus any fixtures), a means to
+administer them, and a means to enable/disable from the Zephyr CI.
+
+### Definition(s)
+
+- Test Rig - In this discussion, a test rig is the combination of a Zephyr
+  supported board, any external tools needed to flash the board, any external
+  reworks needed to automate flashing of the board, and any fixtures necessary
+  for the board to be tested with.
 
 ## Proposed Change (Detail)
 
@@ -22,85 +29,87 @@ detail of these options.
 
 Each case shares similar concerns about the boards.
 
-- The boards must be made available by the project contributor(s) for exlusive
-  use to the Zephyr project.  The Zephyr project will not be able to purchase
-  the boards needed and will not be able to time share the boards.
+- The test rigs must be made available by the project contributor(s) for
+  exlusive use to the Zephyr project.  The Zephyr project will not be able to
+  purchase the boards needed and will not be able to time share the boards.
 - Any additional equipment needed for flashing or testing the boards must be
   provided by the board submitter(s).
-- All boards must be funcitonal and able to flash unattended, without a need
+- All test rigs must be funcitonal and able to flash unattended, without a need
   for additional rework.
-- Boards will fail. Reasons can range from electrical to hitting MTBF values.
-  Replacement of those failing boards will be required by the project
-  contributor(s), otherwise the failed boards will be removed from the
-  HIL support.
+- Boards will fail. Reasons can vary and include electrical failures to hitting
+  MTBF values. Replacement of those failing test rigs will be required by the
+  project contributor(s), otherwise the failed test rigs will be removed from
+  the HIL support.
 
 Any lab space utilized will also have the same requirements:
 
 - Reliable and consistent high speed network connectivity
 - Reliable and consistent power
 - Temperature and humidity control
-- On premise support 24-hours a day for network and board support
-- Each lab will host a board coordinator that exposes the boards
-  to the Zephyr CI/CD for use.
+- Optimally on premise support 24-hours a day for network and board support
+- Each lab will host additional supporting infrastructure as needed. For
+  example a lab may be needed to host a board orchestrator that exposes the
+  test rig to the Zephyr CI/CD for use.
 
 ### Self-Hosted Lab
 
 In this scenario, the Zephyr project would look to acquire secure lab space
-to host the infrastructure needed for HIL support. Contributors with boards to
-include in the HIL test will be required to physically send their boards to the
-project for inclusion. The Zephyr project will host the board coordinator and
-be responsible for ensuring the infrastructure to connect all the boards to
-the coordinator is correct.
+to host the infrastructure needed for HIL support. Contributors with boards
+and/or test rigs to include in the HIL test will be required to physically send
+their boards to the project for inclusion. The Zephyr project will host the
+test rig orchestrator and be responsible for ensuring the infrastructure to
+connect all the test rigs to the coordinator is correct. The Zephyr project
+will also be responsible for building and distributing all test binaries for
+use on the devices.
 
-When boards are slow or malfunctioning, a member of the Zephyr project will be
-required to remove the board from the device queue.  If the board requires
+When test rigs are slow or malfunctioning, a member of the Zephyr project will
+be required to remove the board from the device queue.  If the board requires
 replacement, it will not be re-added until a physical replacement can be
 aquired. If a project contributor sends multiple boards ready for a backup, the
 Zephyr project will need to include space to store these backup boards.
 
 The Self-Hosted lab puts the cost of space, electrical, thermal, and support on
-to the Zephyr project. Movement forward with this configuration will require
-financial approval from the Governing Board.
+to the Zephyr project.
 
 ### 3rd Party Hosted Lab
 
 In a 3rd Party hosted lab, the Zephyr project would contract with an independent
-3rd party to provide the functionality described in the self-hosted.
+3rd party to provide the functionality described in the self-hosted. The 3rd
+Party lab puts the cost of space, electrical, thermal and support into a
+contract that the Zephyr project will agree to.
 
-The 3rd Party lab puts the cost of space, electrical, thermal and support into
-a contact that the Zephyr project will agree to. It is possible a 3rd part lab
-will also donate their services to the project as well. Movement forward with
-this configuration will require financial approval from the Governing Board.
+### Decentralized Hosted Labs
 
-### Distributed Hosted Lab
+In this scenario, the Zephyr project will provide a notification mechanism that
+signals a unified point in time (i.e. a git SHA) for all project contributors to
+begin running their own testing. The Zephyr project will host a service for all
+test results to be submitted.
+
+The project contributors are responsible for providing all pieces needed for
+the lab infrastructure. Additional requirements will include deciding which
+test rigs and Zephyr unit tests to run, the building and distribution of all
+test binaries, and the submission of the results to the Zephyr project. As well
+as the need to provide register either a push notification from the Zephyr
+project to start testing, or a constant polling to see when to start a new test
+cycle will be necessary.
+
+### Distributed Hosted Labs
 
 A distributed lab scenario follows a more traditional spoke-and-wheel design.
-The Zephyr project hosts only the board coordinator that exposes various boards
+The Zephyr project hosts only the test rig orchestrator that exposes various boards
 available and schedules the boards for HIL tests.
 
-The boards themselves are located at various project contributors sites. The
-contributor(s) agree to provide the support necessary. The boards will be
-connected to a local "worker" that shares the supported boards with Zephyr
-Project's hosted board coordinator in a secure manner. Each worker may have one
-to many boards connected to it that will be exposed for project to utilize. It
+The test rigs themselves are located at various project contributors sites. The
+contributor(s) agree to provide the support necessary. The test rigs will be
+connected to a local "worker" that shares the supported test rigs with Zephyr
+Project's hosted orchestrator in a secure manner. Each worker may have one
+to many test rigs connected to it that will be exposed for project to utilize. It
 is at project contributor's discretion for the quantity to share.
 
-The Zephyr project maintains the ability to disable boards that are too slow or
-not functioning correctly. Re-enabling these board can also be handled by the
-Zephyr project when coorections from the project contributor(s) is made.
+This design will likely require project contributors to have an isolated network
+for the Zephyr HIL testing. Any workers will need to be co-administered by the
+Zephyr orchestration system.
 
-## Recommendation
-
-The recommendation for a HIL setup on the Zephyr project is to utilize the
-Distributed Lab scenario.  There are several reasons for this:
-
-- The cost of running a lab is not cheap. In many cases, those submitting
-  boards for inclusion in a HIL test system already have lab space allocated
-  for their own device testing. The distributed method allows the Zephyr
-  project to piggy-back off this existing infrastructure.
-- Every board has quirks to it. These quirks can include boot processes,
-  flashing steps, or general electrical interference challenges. Those
-  submitting the boards for inclusion already are aware of these challenges and
-  are better equiped to maintain them.
-- The distributed lab does not preclude the use of a 3rd party or self-hosted
-  lab infrastructure also existing if desired in the future.
+The Zephyr project maintains the ability to disable test rigs that are too slow
+or not functioning correctly. Re-enabling these test rigs can also be handled
+by the Zephyr project when coorections from the project contributor(s) is made.

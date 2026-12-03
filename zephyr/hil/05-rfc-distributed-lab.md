@@ -249,13 +249,17 @@ Other options considered:
   to work, and the project's last code update was over 4 years go suggesting
   the project is no longer actively maintained.
 
-Regarding LabGrid, an important takeaway note here is that the Kevin Hillman of
+Regarding LabGrid, an important takeaway note here is that Kevin Hillman of
 Baylibre reports that he can use LAVA device files to run `labgrid-client`
-commands. As an example, in a device file:
+commands. As an example he provided, in a device file:
 
 ```jinja2
     hard_reset_command: labgrid-client -x $LABGRID_COORDINATOR -p $ARGS_TO_LABGRID_PLACE
 ```
+
+Note that this is specific to a Linux system test. For those refusing to use
+LAVA internally, this workaround method may provide some better coverage. It
+would need further experimentation.
 
 The RFC author has not tested this configuration to verify the
 functionality. Additional examples at [LAVA's

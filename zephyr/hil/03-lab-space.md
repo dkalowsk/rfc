@@ -93,6 +93,9 @@ as the need to provide register either a push notification from the Zephyr
 project to start testing, or a constant polling to see when to start a new test
 cycle will be necessary.
 
+See the [decentralized lab](05-rfc-decentralized-lab.md) for implementation
+details.
+
 ### Distributed Hosted Labs
 
 A distributed lab scenario follows a more traditional spoke-and-wheel design.
@@ -113,3 +116,8 @@ Zephyr orchestration system.
 The Zephyr project maintains the ability to disable test rigs that are too slow
 or not functioning correctly. Re-enabling these test rigs can also be handled
 by the Zephyr project when coorections from the project contributor(s) is made.
+
+See the [distributed lab](05-rfc-distributed-lab.md) for implementation
+details.
+
+
